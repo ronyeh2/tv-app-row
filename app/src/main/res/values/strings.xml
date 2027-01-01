@@ -1,0 +1,22 @@
+<resources>
+    <string name="app_name">App Row</string>
+    <string name="default_row_name">My apps</string>
+    <string name="in_row">In your row (%d)</string>
+    <string name="all_apps">All apps: press OK to add</string>
+    <string name="empty_row">Nothing here yet. Pick an app below.</string>
+    <string name="rename">Rename row</string>
+    <string name="show_row">Show the row on the home screen</string>
+    <string name="row_visible">“%s” is on your home screen</string>
+    <string name="row_hidden">“%s” is not on your home screen yet</string>
+    <string name="open">Open</string>
+    <string name="move_first">Move to the start</string>
+    <string name="move_earlier">Move one back</string>
+    <string name="move_later">Move one forward</string>
+    <string name="remove">Remove from the row</string>
+    <string name="not_installed">%s is not installed</string>
+    <string name="cannot_show">This TV\'s home screen does not support extra rows</string>
+    <string name="recent_row_name">Recent apps</string>
+    <string name="recent_add">Add a recent apps row</string>
+    <string name="recent_remove">Remove the recent apps row</string>
+    <string name="recent_access">Allow “App Row” in this list to show your recent apps</string>
+</resources>

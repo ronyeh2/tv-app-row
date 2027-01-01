@@ -1,0 +1,22 @@
+<resources>
+    <string name="app_name">שורת אפליקציות</string>
+    <string name="default_row_name">האפליקציות שלי</string>
+    <string name="in_row">בשורה שלך (%d)</string>
+    <string name="all_apps">כל האפליקציות: לחיצה על OK מוסיפה לשורה</string>
+    <string name="empty_row">עדיין ריק. אפשר לבחור אפליקציה מהרשימה למטה.</string>
+    <string name="rename">שינוי שם השורה</string>
+    <string name="show_row">הצגת השורה במסך הבית</string>
+    <string name="row_visible">השורה ״%s״ מופיעה במסך הבית</string>
+    <string name="row_hidden">השורה ״%s״ עדיין לא מופיעה במסך הבית</string>
+    <string name="open">פתיחה</string>
+    <string name="move_first">העברה לתחילת השורה</string>
+    <string name="move_earlier">הזזה צעד אחורה</string>
+    <string name="move_later">הזזה צעד קדימה</string>
+    <string name="remove">הסרה מהשורה</string>
+    <string name="not_installed">האפליקציה %s לא מותקנת</string>
+    <string name="cannot_show">מסך הבית בטלוויזיה הזו לא תומך בשורות נוספות</string>
+    <string name="recent_row_name">אפליקציות אחרונות</string>
+    <string name="recent_add">הוספת שורת אפליקציות אחרונות</string>
+    <string name="recent_remove">הסרת שורת האפליקציות האחרונות</string>
+    <string name="recent_access">יש לאשר את ״שורת אפליקציות״ ברשימה הזו כדי להציג אפליקציות אחרונות</string>
+</resources>
