@@ -12,9 +12,11 @@
         <intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent>
         <intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent>
     </queries>
+    <!-- Drawn without the graphics chip: on an NVIDIA Shield its driver keeps about 100 MB while the service runs. -->
     <application
         android:name=".AppRow"
         android:allowBackup="false"
+        android:hardwareAccelerated="false"
         android:banner="@drawable/banner"
         android:icon="@drawable/icon"
         android:label="@string/app_name"

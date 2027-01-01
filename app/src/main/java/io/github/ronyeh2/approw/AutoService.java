@@ -57,6 +57,7 @@ public final class AutoService extends Service {
         AppRow.WORK.execute(() -> {
             if (!all) waiting.set(false);
             try {
+                if (all) Language.followUpdates(getApplicationContext());
                 Auto.refresh(getApplicationContext(), all);
             } catch (Exception e) {
                 Log.e("AppRow", "could not update the automatic rows", e);

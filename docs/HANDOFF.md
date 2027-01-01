@@ -38,6 +38,9 @@ Texts are in `res/values` (English) and `res/values-iw` (Hebrew). Add every new 
 ## Things that are easy to break
 
 - **The home screen ignores a new name on an existing tile.** Use `Channel.replace`, which makes new tiles, when names change.
+- **Apps can get their texts in a new language minutes later**, as an update from the store. `Language.followUpdates` looks at updated apps.
+- **The screens are drawn without the graphics chip** (`hardwareAccelerated` is off). On an NVIDIA Shield its driver would keep about 100 MB
+  for as long as the service runs. Views cannot clip to an outline or have a shadow: round the pictures, and keep windows at elevation 0.
 - **Android can announce a new language before the app has it.** That is why `Language.follow` is called from two places.
 - **Apps on an external drive can be missing for a while after a reboot.** Never drop an app from a user's row because it is not installed now.
 - **The home screen decides the height of a tile and the order of the rows.** An app only chooses the shape of its tiles.
@@ -100,11 +103,9 @@ On a TV, install with `adb install -r`, which keeps the rows. Look at problems w
 - Android has no event for "an app was opened", so the recent row can be a few seconds late.
 - After App Row is force-stopped by hand, the home screen misses the next change of its rows. It is right again after the change that follows.
   Updates and reboots do not cause this.
-- Pictures are taken when an app joins a row or the row's style changes, so an app's new icon does not show up by itself.
+- Without an automatic row, the service does not run. Then an app's new name or icon shows up when App Row is opened.
 - Google's home screen can crash when App Row is uninstalled while its rows are on the screen. It starts again by itself.
 - A power cut can leave the clock behind until the network corrects it. The recent row is written to cope with that, but it is not tested.
-- Right after a reboot, a change of the TV's language can leave the tiles' names in the old language while the rows' names change. Seen
-  twice in about 30 tries, cause unknown. Changing anything about the row puts it right.
 
 ## Ideas
 

@@ -4,6 +4,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.util.Log;
+import java.io.IOException;
 import java.util.Locale;
 
 /** App Row's language: the one chosen in its settings, or the TV's. */
@@ -40,6 +41,20 @@ final class Language {
             p.edit().putString("rows_language", now).apply();
         } catch (Exception e) {
             Log.e("AppRow", "could not change the language of the rows", e);
+        }
+    }
+
+    /**
+     * Takes names and pictures again from apps that were updated since. After a change of language that matters too:
+     * the store gives an app its texts in the new language later, as an update.
+     */
+    static synchronized void followUpdates(Context c) throws IOException {
+        for (Row row : Rows.all(c)) {
+            boolean updated = false;
+            for (Row.Item i : row.items) updated |= Apps.updated(c, i.pkg) > i.version;
+            if (!updated) continue;
+            relabel(c, row.id);
+            Channel.replace(c, row.id);
         }
     }
 

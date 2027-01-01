@@ -72,7 +72,7 @@ final class Channel {
         if (row == null) return;
         // An app on a drive that is not mounted cannot be drawn again, so its saved picture stays.
         for (Row.Item i : row.items) if (Apps.launchIntent(c, i.pkg) != null) Tiles.file(c, rowId, i.pkg).delete();
-        Rows.edit(c, rowId, r -> r.items.replaceAll(i -> new Row.Item(i.pkg, i.label)));
+        Rows.edit(c, rowId, r -> r.items.replaceAll(i -> new Row.Item(i.pkg, i.label, Math.max(System.currentTimeMillis(), Apps.updated(c, i.pkg)))));
         write(c, rowId, true);
     }
 

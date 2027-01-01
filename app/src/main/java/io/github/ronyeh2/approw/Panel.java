@@ -33,7 +33,7 @@ final class Panel {
     Panel(Activity a, String title, Supplier<List<Option>> options) {
         this.a = a;
         this.options = options;
-        dialog = new Dialog(a, android.R.style.Theme_Material_Dialog_NoActionBar);
+        dialog = new Dialog(a, R.style.Side);
         LinearLayout box = new LinearLayout(a);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setPadding(Ui.dp(a, 20), Ui.dp(a, 28), Ui.dp(a, 20), 0);

@@ -56,6 +56,15 @@ final class Apps {
         }
     }
 
+    /** When the app was installed or last updated, or 0 while it is not available. */
+    static long updated(Context c, String pkg) {
+        try {
+            return c.getPackageManager().getPackageInfo(pkg, 0).lastUpdateTime;
+        } catch (PackageManager.NameNotFoundException gone) {
+            return 0;
+        }
+    }
+
     /** The name the user gave the app, else its own in App Row's language. Null while the app is not available. */
     static String label(Context c, String pkg) {
         String own = Options.name(c, pkg);

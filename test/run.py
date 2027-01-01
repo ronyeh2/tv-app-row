@@ -4,7 +4,7 @@
 test/emulator.sh && test/run.py            all checks, about 16 minutes
 test/run.py style backup                   only these checks, on the app as it is
 """
-import os, re, subprocess, sys, time
+import fcntl, os, re, subprocess, sys, tempfile, time
 from xml.etree import ElementTree
 
 SERIAL = "emulator-5600"
@@ -13,6 +13,13 @@ APK = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../app/build/out
 STORE, YOUTUBE = "com.android.vending", "com.google.android.youtube.tv"
 UP, DOWN, LEFT, RIGHT, OK, BACK, HOME = 19, 20, 21, 22, 23, 4, 3
 failed = []
+
+# Two runs at once press keys in each other's screens.
+lock = open(os.path.join(tempfile.gettempdir(), "tv-app-row-test.lock"), "w")
+try:
+    fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+except BlockingIOError:
+    sys.exit("another test is running on the emulator")
 
 
 def adb(*args): return subprocess.run(["adb", "-s", SERIAL, *args], capture_output=True, text=True).stdout
@@ -131,9 +138,15 @@ TITLE = "(App Row|שורת אפליקציות): (.*)"
 spacing = {}
 
 
+def home_top():
+    """Goes to the top of the home screen. Home alone can leave it scrolled down."""
+    press(HOME); time.sleep(2)
+    press(BACK); time.sleep(1)
+
+
 def home_rows(*wanted):
     """Goes down the home screen until the wanted rows are found. Returns {row title: tile names}, first tile first."""
-    press(HOME); time.sleep(2.5)
+    home_top()
     rows = {}
     for _ in range(22):
         seen = list(nodes())
@@ -151,7 +164,7 @@ def home_rows(*wanted):
 
 def remove_first_on_home(title):
     """Removes the first tile of a row with the home screen's own menu, which only listens to keys. The row in use is at the top."""
-    press(HOME); time.sleep(2.5)
+    home_top()
     for _ in range(14):
         if any(re.match(TITLE, t) and re.match(TITLE, t).group(2) == title and y < 175 for t, _x, y, *_ in nodes()): break
         press(DOWN)
@@ -212,6 +225,7 @@ def more():
     check("asks to show the second row", allow_row(), texts())
     seen = home_rows("My apps", "Games")
     check("two rows of my own", seen.get("Games") == ["Settings", "YouTube"] and seen.get("My apps") == ["Google Play Store", "YouTube"], seen)
+    use(YOUTUBE); time.sleep(10)  # apps count as used after 10 seconds
     app(); press(*[UP] * 12); select("Add a row", LEFT); select("○  Most used apps")
     check("asks to show the most used row", allow_row(), texts())
     seen = home_rows("Most used apps")
@@ -319,10 +333,11 @@ HEBREW = ("האפליקציות שלי", "אפליקציות אחרונות")
 def language():
     choose_tv_language("עברית")
     seen = home_rows(*HEBREW)
-    right = all(r in seen for r in HEBREW) and "חנות Google Play" in seen[HEBREW[0]]
-    if not right:  # rare, and only right after a reboot: tell apart what App Row wrote and what the home screen shows
-        sh("am force-stop com.google.android.tvlauncher"); time.sleep(4)
-        seen = (seen, "after restarting the home screen", home_rows(*HEBREW))
+    for _ in range(8):  # on a new emulator, Play Store first has to download its Hebrew texts
+        right = all(r in seen for r in HEBREW) and "חנות Google Play" in seen[HEBREW[0]] and "חנות Google Play" in seen[HEBREW[1]]
+        if right: break
+        time.sleep(10)
+        seen = home_rows(*HEBREW)
     check("rows follow the TV to Hebrew", right, seen)
     choose_tv_language("English", "United States|ארצות הברית")
     seen = home_rows("My apps", "Recent apps")

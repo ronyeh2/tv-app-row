@@ -3,6 +3,13 @@
         <item name="android:windowBackground">@color/bg</item>
         <item name="android:colorAccent">@color/accent</item>
     </style>
+    <!-- Without the graphics chip, the shadow of a window is a black edge. -->
+    <style name="Dialog" parent="@android:style/Theme.Material.Dialog.Alert">
+        <item name="android:windowElevation">0dp</item>
+    </style>
+    <style name="Side" parent="@android:style/Theme.Material.Dialog.NoActionBar">
+        <item name="android:windowElevation">0dp</item>
+    </style>
     <color name="bg">#FF10141A</color>
     <color name="accent">#FF8AB4F8</color>
     <color name="dim">#FFB0B8C4</color>

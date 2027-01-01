@@ -5,6 +5,11 @@ import android.app.AlertDialog;
 import android.content.Context;
 import android.content.res.ColorStateList;
 import android.graphics.Bitmap;
+import android.graphics.BitmapShader;
+import android.graphics.Canvas;
+import android.graphics.Matrix;
+import android.graphics.Paint;
+import android.graphics.Shader;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.StateListDrawable;
 import android.view.Gravity;
@@ -73,7 +78,7 @@ final class Ui {
         Tile(Context c, String label, int height, int shape, OnClickListener onClick) {
             super(c);
             image = new ImageView(c);
-            image.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            image.setScaleType(ImageView.ScaleType.FIT_XY);
             addView(image);
             check = text(c, 15, ON_FOCUS);
             check.setText("✓");
@@ -84,7 +89,6 @@ final class Ui {
             p.setMargins(dp(c, 5), dp(c, 5), dp(c, 5), dp(c, 5));
             addView(check, p);
             setBackground(shape(c, 0xFF2A313C, 8));
-            setClipToOutline(true);
             setForeground(ring = shape(c, 0, 8));
             setContentDescription(label);
             setFocusable(true);
@@ -98,7 +102,22 @@ final class Ui {
             setLayoutParams(new ViewGroup.LayoutParams(dp(c, height * Tiles.width(shape) / 270), dp(c, height)));
         }
 
+        /** A picture made with {@link #round}. */
         void picture(Bitmap b) { image.setImageBitmap(b); }
+
+        /** The picture at the size it is shown, with round corners, so that drawing it again takes no work. */
+        static Bitmap round(Context c, Bitmap b, int height) {
+            int h = dp(c, height), w = dp(c, height * b.getWidth() / b.getHeight());
+            Bitmap out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+            BitmapShader picture = new BitmapShader(b, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
+            Matrix fit = new Matrix();
+            fit.setScale((float) w / b.getWidth(), (float) h / b.getHeight());
+            picture.setLocalMatrix(fit);
+            Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+            p.setShader(picture);
+            new Canvas(out).drawRoundRect(0, 0, w, h, dp(c, 8), dp(c, 8), p);
+            return out;
+        }
 
         void plus() {
             TextView t = text(getContext(), 30, DIM);
@@ -118,7 +137,7 @@ final class Ui {
         FrameLayout box = new FrameLayout(a);
         box.setPadding(dp(a, 20), dp(a, 8), dp(a, 20), 0);
         box.addView(name);
-        new AlertDialog.Builder(a, android.R.style.Theme_Material_Dialog_Alert).setTitle(title).setView(box)
+        new AlertDialog.Builder(a, R.style.Dialog).setTitle(title).setView(box)
                 .setPositiveButton(android.R.string.ok, (d, w) -> {
                     String s = name.getText().toString().trim();
                     if (!s.isEmpty()) done.accept(s);

@@ -97,7 +97,7 @@ public final class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         AutoService.update(this);
-        work(c -> { Language.follow(c); Auto.refresh(c, true); });
+        work(c -> { Language.follow(c); Language.followUpdates(c); Auto.refresh(c, true); });
     }
 
     @Override
@@ -225,11 +225,11 @@ public final class MainActivity extends Activity {
     }
 
     private void paint(Ui.Tile t, Row r, Row.Item i) {
-        String key = r.id + "/" + i.pkg + "/" + i.version + "/" + r.shape + "/" + r.look + "/" + r.color;
+        String key = r.id + "/" + i.pkg + "/" + i.version + "/" + r.shape + "/" + r.look + "/" + r.color + "/" + tileHeight(this);
         Bitmap ready = pictures.get(key);
         if (ready != null) { t.picture(ready); return; }
         painter.execute(() -> {
-            Bitmap b = Tiles.load(this, r, i.pkg, i.label);
+            Bitmap b = Ui.Tile.round(this, Tiles.load(this, r, i.pkg, i.label), tileHeight(this));
             runOnUiThread(() -> { if (started) pictures.put(key, b); t.picture(b); });
         });
     }
@@ -317,7 +317,7 @@ public final class MainActivity extends Activity {
     }
 
     private void confirm(String question, int yes, Runnable action) {
-        new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert).setMessage(question)
+        new AlertDialog.Builder(this, R.style.Dialog).setMessage(question)
                 .setPositiveButton(yes, (d, w) -> action.run()).setNegativeButton(android.R.string.cancel, null).show();
     }
 
@@ -436,7 +436,7 @@ public final class MainActivity extends Activity {
     private void restore() {
         Uri mine = Backup.find(this);
         if (mine == null) { pick("*/*", RESTORE); return; }
-        new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert).setMessage(R.string.restore_question)
+        new AlertDialog.Builder(this, R.style.Dialog).setMessage(R.string.restore_question)
                 .setPositiveButton(R.string.restore, (d, w) -> restore(mine)).setNeutralButton(R.string.other_file, (d, w) -> pick("*/*", RESTORE))
                 .setNegativeButton(android.R.string.cancel, null).show();
     }

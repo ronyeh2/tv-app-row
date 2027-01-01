@@ -98,7 +98,7 @@ public final class PickActivity extends Activity {
             Bitmap ready = pictures.get(a.pkg);
             if (ready != null) { tile[0].picture(ready); continue; }
             painter.execute(() -> {
-                Bitmap b = Tiles.draw(this, new Row("pick", Row.CUSTOM), a.pkg, a.label);
+                Bitmap b = Ui.Tile.round(this, Tiles.draw(this, new Row("pick", Row.CUSTOM), a.pkg, a.label), height);
                 runOnUiThread(() -> { pictures.put(a.pkg, b); tile[0].picture(b); });
             });
         }
