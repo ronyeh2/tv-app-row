@@ -42,7 +42,8 @@ public final class MainActivity extends Activity {
     private LinearLayout page;
     private TextView hint;
     private Panel panel;
-    private String movingRow, movingApp, pictureFor;
+    private String movingRow, movingApp, pictureFor, lastFocus;
+    private boolean started;
 
     private interface Job { void run(Context c) throws Exception; }
 
@@ -64,7 +65,26 @@ public final class MainActivity extends Activity {
         scroll.setVerticalScrollBarEnabled(false);
         scroll.addView(page);
         setContentView(scroll);
-        render(null);
+    }
+
+    /** The background service keeps the app alive, so the pictures are only kept while they are on the screen. */
+    @Override
+    protected void onStart() {
+        super.onStart();
+        started = true;
+        render(lastFocus);
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        started = false;
+        View had = page.findFocus();
+        lastFocus = had == null ? null : (String) had.getTag();
+        page.removeAllViews();
+        pictures.clear();
+        // Without this, tens of megabytes of pictures stay for hours, because nothing else in the app asks for memory.
+        page.postDelayed(() -> { if (!started) Runtime.getRuntime().gc(); }, 2000);
     }
 
     @Override
@@ -103,6 +123,7 @@ public final class MainActivity extends Activity {
                 if (isDestroyed()) return;
                 shown.clear();
                 shown.addAll(now);
+                if (!started) return;
                 render(null);
                 if (panel != null) panel.refresh();
                 askToShow();
@@ -209,7 +230,7 @@ public final class MainActivity extends Activity {
         if (ready != null) { t.picture(ready); return; }
         painter.execute(() -> {
             Bitmap b = Tiles.load(this, r, i.pkg, i.label);
-            runOnUiThread(() -> { pictures.put(key, b); t.picture(b); });
+            runOnUiThread(() -> { if (started) pictures.put(key, b); t.picture(b); });
         });
     }
 

@@ -149,6 +149,16 @@ def home_rows(*wanted):
     return rows
 
 
+def remove_first_on_home(title):
+    """Removes the first tile of a row with the home screen's own menu, which only listens to keys. The row in use is at the top."""
+    press(HOME); time.sleep(2.5)
+    for _ in range(14):
+        if any(re.match(TITLE, t) and re.match(TITLE, t).group(2) == title and y < 175 for t, _x, y, *_ in nodes()): break
+        press(DOWN)
+    sh("input keyevent --longpress 23"); time.sleep(1.5)
+    press(DOWN); press(OK); time.sleep(2)
+
+
 def use(pkg):
     """Opens an app the normal way and stays in it for a moment."""
     sh(f"monkey -p {pkg} -c android.intent.category.LEANBACK_LAUNCHER 1 >/dev/null 2>&1")
@@ -179,6 +189,7 @@ def setup():
     select("Add apps", RIGHT); time.sleep(3)
     for name in ("Google Play Store", "YouTube"): check(f"picks {name}", tap(name), texts())
     press(BACK); time.sleep(3)
+    use(YOUTUBE); use(STORE)  # a new emulator has no history, and an empty row is not shown
     app(); press(*[UP] * 4); select("Add a row", LEFT); select("○  Recent apps")
     check("asks to show the recent row", allow_row(), texts())
 
@@ -207,6 +218,19 @@ def more():
     check("most used apps", "Settings" not in seen.get("Most used apps", ["Settings"]), seen)
     row("Most used apps"); select("Delete row"); tap("Delete"); time.sleep(2)
     check("deletes a row", "Most used apps" not in texts(), texts())
+
+
+def removed():
+    remove_first_on_home("My apps")
+    seen = home_rows("My apps")
+    check("a tile removed on the home screen leaves my row", seen.get("My apps") == ["YouTube"], seen)
+    app(); go("My apps", UP); press(DOWN); select("Add apps", RIGHT); time.sleep(3); tap("Google Play Store"); press(BACK); time.sleep(2)
+    app_tile("My apps", "Google Play Store"); select("Move"); press(LEFT); press(OK); time.sleep(2)
+    use(STORE); use(YOUTUBE); remove_first_on_home("Recent apps")
+    seen = home_rows("Recent apps")
+    check("and the recent row", "YouTube" not in seen.get("Recent apps", ["YouTube"]), seen)
+    use(YOUTUBE); seen = home_rows("Recent apps")
+    check("until it is opened again", seen.get("Recent apps", [""])[0] == "YouTube", seen)
 
 
 def style():
@@ -312,7 +336,7 @@ def language():
     check("the TV's language again", "Add a row" in texts(), texts())
 
 
-CHECKS = [rows, more, style, names, launch, recent, backup, reboot, language]
+CHECKS = [rows, more, removed, style, names, launch, recent, backup, reboot, language]
 if __name__ == "__main__":
     if "emulator" not in sh("getprop ro.product.name; getprop ro.hardware").replace("ranchu", "emulator"):
         sys.exit(f"{SERIAL} is not a running emulator. Start one with test/emulator.sh")

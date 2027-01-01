@@ -74,20 +74,20 @@ installs an update that has the same key. With another key, App Row has to be un
 ./build.sh
 test/emulator.sh        # starts an Android TV emulator without a window
 test/run.py             # all checks, about 16 minutes
-test/run.py style       # one group: rows, more, style, names, launch, recent, backup, reboot or language
+test/run.py style       # one group: rows, more, removed, style, names, launch, recent, backup, reboot or language
 test/emulator.sh stop   # stops and deletes it
 ```
 
 The emulator image is installed once with `sdkmanager 'system-images;android-34;android-tv;arm64-v8a'` (Apple silicon). It has the same
 kind of home screen as the NVIDIA Shield. The test reinstalls the app, so it only runs on the emulator.
 
-It checks: adding, moving and sorting apps, several rows, tile shapes, names, opening and resuming an app, an app that is not available,
+It checks: adding, moving and sorting apps, removing them on the home screen, several rows, tile shapes, names, opening and resuming an app, an app that is not available,
 App Row being stopped while an app runs, recent, most used and hidden apps, backup and restore, starting after a reboot, Hebrew and
 English, and crashes.
 
 Check by hand when you change these parts:
 
-- Removing a tile on the home screen: hold OK on it and choose **Remove**. It should also leave the row in App Row.
+- The newly installed row: install and uninstall an app, and change the number of apps.
 - Choosing a picture for an app.
 - `TileProvider`: an app without TV permissions must get a `SecurityException` when it opens a tile picture.
 - An update from the version before: install the APK of the last release, add rows, then `adb install -r` the new one.
