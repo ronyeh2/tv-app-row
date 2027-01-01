@@ -10,7 +10,7 @@ already have. It does not replace your home screen.
 - **My apps**: pick any installed app, TV or phone, and put them in the order you like.
 - **Recent apps**: the last 12 apps you opened, newest first. Optional.
 
-App Row has no ads, makes no network connections and uses no libraries. It is in English and Hebrew.
+App Row has no ads, makes no network connections and uses no libraries. It is in English and Hebrew, and follows the TV's language.
 
 ![Picking apps](docs/images/app.png)
 

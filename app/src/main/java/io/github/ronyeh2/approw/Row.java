@@ -87,6 +87,18 @@ final class Row {
         }
     }
 
+    /** Takes the names and pictures of the apps again, for a new TV language. */
+    synchronized void relabel(Context c) {
+        List<Item> l = items(c);
+        l.replaceAll(i -> {
+            String label = Apps.label(c, i.pkg);
+            if (label == null) return i;
+            Tiles.file(c, i.pkg).delete();
+            return new Item(i.pkg, label, System.currentTimeMillis());
+        });
+        save(c, l);
+    }
+
     String name(Context c) { return prefs(c).getString("name", c.getString(defaultName)); }
 
     void rename(Context c, String name) { prefs(c).edit().putString("name", name).commit(); }

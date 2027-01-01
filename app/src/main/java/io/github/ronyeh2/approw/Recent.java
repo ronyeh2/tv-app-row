@@ -5,7 +5,6 @@ import android.app.usage.UsageEvents;
 import android.app.usage.UsageStatsManager;
 import android.content.Context;
 import android.content.SharedPreferences;
-import android.content.pm.PackageManager;
 import android.os.Process;
 import java.util.List;
 
@@ -62,13 +61,8 @@ final class Recent {
     private static boolean opened(Context c, List<Row.Item> l, String pkg) {
         if (!l.isEmpty() && l.get(0).pkg.equals(pkg)) return false;
         if (pkg.equals(c.getPackageName()) || pkg.equals(SETTINGS) || Apps.launchIntent(c, pkg) == null) return false;
-        String label;
-        try {
-            PackageManager pm = c.getPackageManager();
-            label = pm.getApplicationInfo(pkg, 0).loadLabel(pm).toString().trim();
-        } catch (PackageManager.NameNotFoundException gone) {
-            return false;
-        }
+        String label = Apps.label(c, pkg);
+        if (label == null) return false;
         Row.Item item = Row.findAny(c, pkg);
         for (Row.Item i : l) if (i.pkg.equals(pkg)) item = i;
         l.removeIf(i -> i.pkg.equals(pkg));

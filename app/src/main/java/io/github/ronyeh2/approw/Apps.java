@@ -38,6 +38,16 @@ final class Apps {
         return out;
     }
 
+    /** The app's name in the TV's language, or null while the app is not available. */
+    static String label(Context c, String pkg) {
+        PackageManager pm = c.getPackageManager();
+        try {
+            return pm.getApplicationInfo(pkg, 0).loadLabel(pm).toString().trim();
+        } catch (PackageManager.NameNotFoundException gone) {
+            return null;
+        }
+    }
+
     static Intent launchIntent(Context c, String pkg) {
         Intent i = launchIntent(c, pkg, Intent.CATEGORY_LEANBACK_LAUNCHER);
         return i != null ? i : launchIntent(c, pkg, Intent.CATEGORY_LAUNCHER);

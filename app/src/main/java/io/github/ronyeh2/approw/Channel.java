@@ -78,6 +78,14 @@ final class Channel {
         return id;
     }
 
+    /** Like sync, but with new tiles: the home screen keeps showing the old name of a tile that is only updated. */
+    static synchronized void replace(Context c, Row row) throws IOException {
+        long id = row.channelId(c);
+        if (id == -1) return;
+        c.getContentResolver().delete(TvContract.buildPreviewProgramsUriForChannel(id), null, null);
+        sync(c, row);
+    }
+
     static synchronized void delete(Context c, Row row) {
         long id = row.channelId(c);
         if (id != -1) c.getContentResolver().delete(TvContract.buildChannelUri(id), null, null);

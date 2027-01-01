@@ -14,6 +14,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.FrameLayout;
 import android.widget.GridLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -75,6 +76,7 @@ public final class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         work.execute(() -> {
+            Language.follow(this);
             List<Apps.App> found = Apps.installed(this);
             runOnUiThread(() -> {
                 if (shownAs(found).equals(shownAs(apps))) return;
@@ -138,9 +140,11 @@ public final class MainActivity extends Activity {
     private void rename() {
         EditText name = new EditText(this);
         name.setSingleLine();
-        name.setText(Row.PICKED.name(this));
-        name.selectAll();
-        new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert).setTitle(R.string.rename).setView(name)
+        name.setHint(Row.PICKED.name(this));
+        FrameLayout box = new FrameLayout(this);
+        box.setPadding(dp(20), dp(8), dp(20), 0);
+        box.addView(name);
+        new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert).setTitle(R.string.rename).setView(box)
                 .setPositiveButton(android.R.string.ok, (d, w) -> {
                     String s = name.getText().toString().trim();
                     if (s.isEmpty()) return;
