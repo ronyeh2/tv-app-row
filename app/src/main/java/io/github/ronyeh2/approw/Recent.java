@@ -29,12 +29,17 @@ final class Recent {
     }
 
     /** Reads what was opened since the last call. Returns true if the list changed. */
-    static synchronized boolean update(Context c) {
+    static boolean update(Context c) {
+        synchronized (Row.RECENT) { return read(c); }
+    }
+
+    private static boolean read(Context c) {
         SharedPreferences p = Row.RECENT.prefs(c);
         long now = System.currentTimeMillis();
-        long from = p.getLong("seen", now - FIRST_LOOK_MS);
+        // The clock can start behind after a power cut, until the network corrects it.
+        long from = Math.min(now, p.getLong("seen", now - FIRST_LOOK_MS));
         String current = p.getString("current", null);
-        long since = p.getLong("since", 0);
+        long since = Math.min(now, p.getLong("since", 0));
         List<Row.Item> list = Row.RECENT.items(c);
         boolean changed = false;
         UsageEvents events = c.getSystemService(UsageStatsManager.class).queryEvents(from, now);

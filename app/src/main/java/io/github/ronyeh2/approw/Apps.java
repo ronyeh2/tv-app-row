@@ -2,6 +2,7 @@ package io.github.ronyeh2.approw;
 
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import java.text.Collator;
@@ -27,7 +28,7 @@ final class Apps {
         for (String category : new String[] {Intent.CATEGORY_LEANBACK_LAUNCHER, Intent.CATEGORY_LAUNCHER}) {
             for (ResolveInfo r : pm.queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory(category), 0)) {
                 String pkg = r.activityInfo.packageName;
-                if (pkg.equals(c.getPackageName()) || found.containsKey(pkg)) continue;
+                if (pkg.equals(c.getPackageName()) || found.containsKey(pkg) || !canStart(c, r.activityInfo)) continue;
                 found.put(pkg, new App(pkg, r.activityInfo.applicationInfo.loadLabel(pm).toString().trim()));
             }
         }
@@ -38,8 +39,31 @@ final class Apps {
     }
 
     static Intent launchIntent(Context c, String pkg) {
+        Intent i = launchIntent(c, pkg, Intent.CATEGORY_LEANBACK_LAUNCHER);
+        return i != null ? i : launchIntent(c, pkg, Intent.CATEGORY_LAUNCHER);
+    }
+
+    /** An app can have several start screens. The one its manifest lists first is the main one. */
+    private static Intent launchIntent(Context c, String pkg, String category) {
         PackageManager pm = c.getPackageManager();
-        Intent i = pm.getLeanbackLaunchIntentForPackage(pkg);
-        return i != null ? i : pm.getLaunchIntentForPackage(pkg);
+        Intent main = new Intent(Intent.ACTION_MAIN).addCategory(category).setPackage(pkg);
+        List<String> screens = new ArrayList<>();
+        for (ResolveInfo r : pm.queryIntentActivities(main, 0)) if (canStart(c, r.activityInfo)) screens.add(r.activityInfo.name);
+        if (screens.isEmpty()) return null;
+        String first = screens.get(0);
+        if (screens.size() > 1) {
+            try {
+                for (ActivityInfo a : pm.getPackageInfo(pkg, PackageManager.GET_ACTIVITIES).activities) {
+                    if (screens.contains(a.name)) { first = a.name; break; }
+                }
+            } catch (PackageManager.NameNotFoundException gone) {
+                return null;
+            }
+        }
+        return main.setClassName(pkg, first);
+    }
+
+    private static boolean canStart(Context c, ActivityInfo a) {
+        return a.exported && (a.permission == null || c.checkSelfPermission(a.permission) == PackageManager.PERMISSION_GRANTED);
     }
 }

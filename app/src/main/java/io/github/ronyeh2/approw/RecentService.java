@@ -23,7 +23,7 @@ public final class RecentService extends Service {
     private final Runnable check = new Runnable() {
         @Override
         public void run() {
-            if (!Recent.on(RecentService.this)) return;
+            if (!Recent.on(RecentService.this) || !Recent.allowed(RecentService.this)) { stopSelf(); return; }
             try {
                 if (Recent.update(RecentService.this)) Channel.sync(RecentService.this, Row.RECENT);
             } catch (Exception e) {

@@ -206,6 +206,17 @@ public final class MainActivity extends Activity {
     }
 
     private void askToShow(Row row) {
+        work.execute(() -> {
+            try {
+                Channel.sync(getApplicationContext(), row);
+            } catch (Exception e) {
+                Log.e("AppRow", "could not update the home row", e);
+            }
+            runOnUiThread(() -> requestShow(row));
+        });
+    }
+
+    private void requestShow(Row row) {
         try {
             startActivityForResult(new Intent(TvContract.ACTION_REQUEST_CHANNEL_BROWSABLE)
                     .putExtra(TvContract.EXTRA_CHANNEL_ID, row.channelId(this)), 0);

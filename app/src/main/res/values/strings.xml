@@ -13,7 +13,7 @@
     <string name="move_earlier">Move one back</string>
     <string name="move_later">Move one forward</string>
     <string name="remove">Remove from the row</string>
-    <string name="not_installed">%s is not installed</string>
+    <string name="not_available">%s is not available right now</string>
     <string name="cannot_show">This TV\'s home screen does not support extra rows</string>
     <string name="recent_row_name">Recent apps</string>
     <string name="recent_add">Add a recent apps row</string>

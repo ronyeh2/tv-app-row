@@ -13,7 +13,7 @@
     <string name="move_earlier">הזזה צעד אחורה</string>
     <string name="move_later">הזזה צעד קדימה</string>
     <string name="remove">הסרה מהשורה</string>
-    <string name="not_installed">האפליקציה %s לא מותקנת</string>
+    <string name="not_available">האפליקציה %s לא זמינה כרגע</string>
     <string name="cannot_show">מסך הבית בטלוויזיה הזו לא תומך בשורות נוספות</string>
     <string name="recent_row_name">אפליקציות אחרונות</string>
     <string name="recent_add">הוספת שורת אפליקציות אחרונות</string>

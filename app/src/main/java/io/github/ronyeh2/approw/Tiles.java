@@ -11,6 +11,7 @@ import android.graphics.Paint;
 import android.graphics.drawable.Drawable;
 import android.text.TextPaint;
 import android.text.TextUtils;
+import android.util.Log;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -23,22 +24,29 @@ final class Tiles {
 
     static File file(Context c, String pkg) { return new File(new File(c.getFilesDir(), "tiles"), pkg + ".png"); }
 
+    /** Never fails: an app with a broken or oversized picture gets Android's default icon. */
     static Bitmap draw(Context c, String pkg, String label) {
         PackageManager pm = c.getPackageManager();
+        try {
+            Drawable banner = banner(c, pkg);
+            return banner != null ? drawBanner(banner) : drawIcon(pm.getApplicationIcon(pkg), label);
+        } catch (PackageManager.NameNotFoundException | RuntimeException | OutOfMemoryError e) {
+            Log.w("AppRow", "could not draw " + pkg, e);
+            return drawIcon(pm.getDefaultActivityIcon(), label);
+        }
+    }
+
+    private static Bitmap drawBanner(Drawable banner) {
         Bitmap out = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);
         Canvas canvas = new Canvas(out);
-        Drawable banner = banner(pm, pkg);
-        if (banner != null) {
-            canvas.drawColor(Color.BLACK);
-            drawInside(canvas, banner, 0, 0, W, H);
-            return out;
-        }
-        Drawable icon;
-        try {
-            icon = pm.getApplicationIcon(pkg);
-        } catch (PackageManager.NameNotFoundException e) {
-            icon = pm.getDefaultActivityIcon();
-        }
+        canvas.drawColor(Color.BLACK);
+        drawInside(canvas, banner, 0, 0, W, H);
+        return out;
+    }
+
+    private static Bitmap drawIcon(Drawable icon, String label) {
+        Bitmap out = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(out);
         canvas.drawColor(background(icon));
         drawInside(canvas, icon, (W - 150) / 2, 32, 150, 150);
         TextPaint p = new TextPaint(Paint.ANTI_ALIAS_FLAG);
@@ -63,14 +71,11 @@ final class Tiles {
         if (!tmp.renameTo(f)) throw new IOException("cannot write " + f);
     }
 
-    private static Drawable banner(PackageManager pm, String pkg) {
-        try {
-            Intent i = pm.getLeanbackLaunchIntentForPackage(pkg);
-            Drawable d = i == null ? null : pm.getActivityBanner(i);
-            return d != null ? d : pm.getApplicationBanner(pkg);
-        } catch (PackageManager.NameNotFoundException e) {
-            return null;
-        }
+    private static Drawable banner(Context c, String pkg) throws PackageManager.NameNotFoundException {
+        PackageManager pm = c.getPackageManager();
+        Intent i = Apps.launchIntent(c, pkg);
+        Drawable d = i == null ? null : pm.getActivityBanner(i);
+        return d != null ? d : pm.getApplicationBanner(pkg);
     }
 
     private static void drawInside(Canvas c, Drawable d, int x, int y, int w, int h) {

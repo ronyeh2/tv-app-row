@@ -34,12 +34,12 @@
             android:noHistory="true"
             android:taskAffinity=""
             android:theme="@android:style/Theme.NoDisplay" />
-        <!-- Exported because the home screen loads the tile pictures from it; it is read-only. -->
+        <!-- Exported because the home screen loads the tile pictures from it; it checks who is asking and is read-only. -->
         <provider android:name=".TileProvider" android:authorities="io.github.ronyeh2.approw.tiles" android:exported="true" />
         <service android:name=".RecentService" android:exported="false" android:foregroundServiceType="specialUse">
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Keeps the recent apps row on the home screen up to date" />
         </service>
-        <receiver android:name=".StartReceiver" android:exported="true">
+        <receiver android:name=".StartReceiver" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
