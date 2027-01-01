@@ -19,15 +19,15 @@ App Row has no ads, makes no network connections and uses no libraries. It is in
 You need an Android TV device with Android 10 or newer that uses the Android TV home screen with channels. It was made for the
 NVIDIA Shield. The Google TV home screen does not show rows from apps like this one.
 
-Build the APK, then install it over the network:
+Download the APK from [Releases](https://github.com/ronyeh2/tv-app-row/releases), or build it with `./build.sh`. Then turn on network debugging
+in the TV's Developer options and install it from a computer:
 
 ```
-./build.sh
 adb connect <address of the TV>:5555
-adb install -r app/build/outputs/apk/release/app-release.apk
+adb install -r app-release.apk
 ```
 
-Building needs JDK 17 and the Android SDK.
+The same command installs an update and keeps your rows. App Row starts by itself when the TV starts.
 
 ## Use
 
@@ -45,3 +45,11 @@ on the TV.
 The rows are [home screen channels](https://developer.android.com/training/tv/discovery/recommendations-channel), which Android TV
 normally uses for video suggestions. Each tile is a channel programme that opens an app instead of a video. Android has no event for
 "an app was opened", so a small service checks every 3 seconds while the screen is on.
+
+## Develop
+
+[docs/HANDOFF.md](docs/HANDOFF.md) explains the code, how to test and release it, and what is easy to break.
+
+## License
+
+[MIT](LICENSE)
