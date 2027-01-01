@@ -8,6 +8,7 @@ import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
+import android.graphics.Rect;
 import android.graphics.drawable.Drawable;
 import android.text.TextPaint;
 import android.text.TextUtils;
@@ -16,59 +17,91 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 
-/** Draws 16:9 tile pictures: the app's own TV banner, or its icon with its name. */
+/** Draws the tile pictures in the shape, look and colour of their row. */
 final class Tiles {
-    static final int W = 480, H = 270;
+    /** 0 means: take it from the icon. The names are in R.array.colors. */
+    static final int[] COLORS = {0, 0xFF000000, 0xFF2A313C, 0xFFF1F3F4, 0xFF1A4F9C, 0xFF00695C, 0xFF2E7D32, 0xFFB45309, 0xFFB3261E, 0xFF6A3BA8, 0xFFAD1457};
+    private static final int H = 270;
 
     private Tiles() {}
 
-    static File file(Context c, String pkg) { return new File(new File(c.getFilesDir(), "tiles"), pkg + ".png"); }
+    static int width(int shape) { return shape == Row.SQUARE ? H : shape == Row.TALL ? H * 2 / 3 : H * 16 / 9; }
+
+    static File folder(Context c, String rowId) { return new File(new File(c.getFilesDir(), "tiles"), rowId); }
+
+    static File file(Context c, String rowId, String pkg) { return new File(folder(c, rowId), pkg + ".png"); }
+
+    static void clear(Context c, String rowId) {
+        File[] old = folder(c, rowId).listFiles();
+        if (old != null) for (File f : old) f.delete();
+    }
 
     /** Never fails: an app with a broken or oversized picture gets Android's default icon. */
-    static Bitmap draw(Context c, String pkg, String label) {
+    static Bitmap draw(Context c, Row row, String pkg, String label) {
         PackageManager pm = c.getPackageManager();
+        int w = width(row.shape);
         try {
-            Drawable banner = banner(c, pkg);
-            return banner != null ? drawBanner(banner) : drawIcon(pm.getApplicationIcon(pkg), label);
+            Bitmap own = Options.loadPicture(c, pkg);
+            if (own != null) return fill(own, w);
+            Drawable banner = row.look == Row.BANNER && row.shape == Row.WIDE ? banner(c, pkg) : null;
+            return banner != null ? drawBanner(banner, w, row.color) : drawIcon(pm.getApplicationIcon(pkg), w, row, label);
         } catch (PackageManager.NameNotFoundException | RuntimeException | OutOfMemoryError e) {
             Log.w("AppRow", "could not draw " + pkg, e);
-            return drawIcon(pm.getDefaultActivityIcon(), label);
+            return drawIcon(pm.getDefaultActivityIcon(), w, row, label);
         }
     }
 
-    private static Bitmap drawBanner(Drawable banner) {
-        Bitmap out = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);
-        Canvas canvas = new Canvas(out);
-        canvas.drawColor(Color.BLACK);
-        drawInside(canvas, banner, 0, 0, W, H);
-        return out;
-    }
-
-    private static Bitmap drawIcon(Drawable icon, String label) {
-        Bitmap out = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);
-        Canvas canvas = new Canvas(out);
-        canvas.drawColor(background(icon));
-        drawInside(canvas, icon, (W - 150) / 2, 32, 150, 150);
-        TextPaint p = new TextPaint(Paint.ANTI_ALIAS_FLAG);
-        p.setColor(Color.WHITE);
-        p.setTextSize(34);
-        p.setTextAlign(Paint.Align.CENTER);
-        canvas.drawText(TextUtils.ellipsize(label, p, W - 40, TextUtils.TruncateAt.END).toString(), W / 2f, 232, p);
-        return out;
-    }
-
     /** The app's picture, or the saved one while the app is not available. */
-    static Bitmap load(Context c, String pkg, String label) {
-        Bitmap saved = Apps.launchIntent(c, pkg) == null ? BitmapFactory.decodeFile(file(c, pkg).getPath()) : null;
-        return saved != null ? saved : draw(c, pkg, label);
+    static Bitmap load(Context c, Row row, String pkg, String label) {
+        Bitmap saved = Apps.launchIntent(c, pkg) == null ? BitmapFactory.decodeFile(file(c, row.id, pkg).getPath()) : null;
+        return saved != null ? saved : draw(c, row, pkg, label);
     }
 
-    static void save(Context c, String pkg, String label) throws IOException {
-        File f = file(c, pkg);
+    static void save(Context c, Row row, String pkg, String label) throws IOException {
+        File f = file(c, row.id, pkg);
         f.getParentFile().mkdirs();
         File tmp = new File(f.getPath() + ".tmp");
-        try (FileOutputStream o = new FileOutputStream(tmp)) { draw(c, pkg, label).compress(Bitmap.CompressFormat.PNG, 100, o); }
+        try (FileOutputStream o = new FileOutputStream(tmp)) { draw(c, row, pkg, label).compress(Bitmap.CompressFormat.PNG, 100, o); }
         if (!tmp.renameTo(f)) throw new IOException("cannot write " + f);
+    }
+
+    /** Cuts the middle out of a picture so that it fills the tile. */
+    private static Bitmap fill(Bitmap b, int w) {
+        Bitmap out = Bitmap.createBitmap(w, H, Bitmap.Config.ARGB_8888);
+        float s = Math.max((float) w / b.getWidth(), (float) H / b.getHeight());
+        int sw = Math.round(w / s), sh = Math.round(H / s), x = (b.getWidth() - sw) / 2, y = (b.getHeight() - sh) / 2;
+        Canvas canvas = new Canvas(out);
+        canvas.drawColor(Color.BLACK);
+        canvas.drawBitmap(b, new Rect(x, y, x + sw, y + sh), new Rect(0, 0, w, H), new Paint(Paint.FILTER_BITMAP_FLAG));
+        return out;
+    }
+
+    private static Bitmap drawBanner(Drawable banner, int w, int color) {
+        Bitmap out = Bitmap.createBitmap(w, H, Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(out);
+        canvas.drawColor(color == 0 ? Color.BLACK : COLORS[color]);
+        drawInside(canvas, banner, 0, 0, w, H);
+        return out;
+    }
+
+    private static Bitmap drawIcon(Drawable icon, int w, Row row, String label) {
+        Bitmap out = Bitmap.createBitmap(w, H, Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(out);
+        int back = row.color == 0 ? fromIcon(icon) : COLORS[row.color];
+        canvas.drawColor(back);
+        if (row.look == Row.ICON) {
+            int size = Math.min(w - 40, 180);
+            drawInside(canvas, icon, (w - size) / 2, (H - size) / 2, size, size);
+            return out;
+        }
+        int size = Math.min(w - 50, 150);
+        drawInside(canvas, icon, (w - size) / 2, 32 + (150 - size) / 2, size, size);
+        TextPaint p = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+        p.setColor(Color.luminance(back) > 0.5f ? 0xFF202124 : Color.WHITE);
+        p.setTextSize(row.shape == Row.WIDE ? 34 : 30);
+        p.setTextAlign(Paint.Align.CENTER);
+        canvas.drawText(TextUtils.ellipsize(label, p, w - 24, TextUtils.TruncateAt.END).toString(), w / 2f, 232, p);
+        return out;
     }
 
     private static Drawable banner(Context c, String pkg) throws PackageManager.NameNotFoundException {
@@ -87,7 +120,7 @@ final class Tiles {
     }
 
     /** A dark shade of the icon's average colour, so white text stays readable. */
-    private static int background(Drawable icon) {
+    private static int fromIcon(Drawable icon) {
         Bitmap b = Bitmap.createBitmap(24, 24, Bitmap.Config.ARGB_8888);
         drawInside(new Canvas(b), icon, 0, 0, 24, 24);
         long r = 0, g = 0, bl = 0, n = 0;

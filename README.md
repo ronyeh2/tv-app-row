@@ -4,15 +4,16 @@ Your own row of apps on the Android TV home screen, including apps you sideloade
 
 ![Two rows from App Row on the home screen](docs/images/home.png)
 
-The Android TV home screen hides phone apps and gives you one row of favourites. App Row adds two more rows, next to the ones you
+The Android TV home screen hides phone apps and gives you one row of favourites. App Row adds more rows, next to the ones you
 already have. It does not replace your home screen.
 
-- **My apps**: pick any installed app, TV or phone, and put them in the order you like.
-- **Recent apps**: the last 12 apps you opened, newest first. Optional.
+- **Your own rows**: as many as you like, with any installed app, TV or phone.
+- **Automatic rows**: recent apps, most used apps and newly installed apps.
+- **Your style**: every row has its own tile shape, picture style and color, and every app can have its own name and picture.
 
-App Row has no ads, makes no network connections and uses no libraries. It is in English and Hebrew, and follows the TV's language.
+App Row has no ads, makes no network connections and uses no libraries. It is in English and Hebrew.
 
-![Picking apps](docs/images/app.png)
+![Rows and the settings of one of them](docs/images/app.png)
 
 ## Install
 
@@ -31,14 +32,35 @@ The same command installs an update and keeps your rows. App Row starts by itsel
 
 ## Use
 
-- **Add an app:** open App Row and press OK on an app in the list.
-- **Move or remove an app:** press OK on it in your row.
-- **Move the whole row:** on the home screen, go to the first tile of the row and press Left (Right in Hebrew). Choose **Move**,
-  then press Up or Down, and OK.
-- **Recent apps:** choose **Add a recent apps row**, allow App Row in the Usage access list that opens, go back, and choose **Add**.
+App Row shows your rows as they look on the home screen.
 
-Android only tells an app which apps you opened if you allow usage access. App Row uses it to fill the recent row, and the list stays
-on the TV.
+- **Add apps:** press OK on **+** at the end of a row, then on every app you want.
+- **Change an app:** press OK on it to open, move, rename or remove it, or to give it your own picture.
+- **Change a row:** press OK on its name.
+- **Add a row:** choose **Add a row** at the top. The home screen asks once whether it may show it.
+- **Move a whole row:** on the home screen, go to the first tile of the row and press Left (Right in Hebrew). Choose **Move**,
+  then press Up or Down, and OK.
+
+### Options
+
+| For | Option | Choices |
+| --- | --- | --- |
+| A row | Name | Any |
+| | Tile shape | Wide, square or tall. About 4, 7 or 10 tiles fit on the screen |
+| | Tile picture | The app's banner, icon and name, or icon only |
+| | Tile color | From the icon, or one of 10 colors |
+| | Order (your own rows) | Yours, or A to Z |
+| | Number of apps (automatic rows) | 6, 12, 18 or 24 |
+| An app | Name on the tile | Any |
+| | Picture | Any picture on the TV |
+| | Hide from automatic rows | |
+| App Row | Language | Same as the TV, English or Hebrew |
+| | Tile size in App Row | Small, medium or large |
+| | Hidden from automatic rows | Any app. Android's settings are hidden at first |
+| | Back up and restore | One file in Download, with all rows, settings and pictures |
+
+Recent and most used apps need **usage access**: Android only tells an app which apps you open if you allow it. App Row asks for it when
+you add such a row. What it learns stays on the TV, and is not in the backup file.
 
 ## How it works
 

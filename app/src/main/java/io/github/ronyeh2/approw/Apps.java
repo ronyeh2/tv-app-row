@@ -3,8 +3,10 @@ package io.github.ronyeh2.approw;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ActivityInfo;
+import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
+import android.content.res.Resources;
 import java.text.Collator;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -16,8 +18,12 @@ final class Apps {
     static final class App {
         final String pkg;
         final String label;
+        final boolean tv, system, sideloaded;
+        final long installed;
 
-        App(String pkg, String label) { this.pkg = pkg; this.label = label; }
+        App(String pkg, String label, boolean tv, boolean system, boolean sideloaded, long installed) {
+            this.pkg = pkg; this.label = label; this.tv = tv; this.system = system; this.sideloaded = sideloaded; this.installed = installed;
+        }
     }
 
     private Apps() {}
@@ -29,20 +35,42 @@ final class Apps {
             for (ResolveInfo r : pm.queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory(category), 0)) {
                 String pkg = r.activityInfo.packageName;
                 if (pkg.equals(c.getPackageName()) || found.containsKey(pkg) || !canStart(c, r.activityInfo)) continue;
-                found.put(pkg, new App(pkg, r.activityInfo.applicationInfo.loadLabel(pm).toString().trim()));
+                String label = label(c, pkg);
+                if (label == null) continue;
+                boolean system = (r.activityInfo.applicationInfo.flags & ApplicationInfo.FLAG_SYSTEM) != 0;
+                found.put(pkg, new App(pkg, label, category.equals(Intent.CATEGORY_LEANBACK_LAUNCHER), system,
+                        !system && !"com.android.vending".equals(pm.getInstallerPackageName(pkg)), installTime(pm, pkg)));
             }
         }
         List<App> out = new ArrayList<>(found.values());
-        Collator order = Collator.getInstance();
+        Collator order = Collator.getInstance(Language.locale(c));
         out.sort((a, b) -> order.compare(a.label, b.label));
         return out;
     }
 
-    /** The app's name in the TV's language, or null while the app is not available. */
+    private static long installTime(PackageManager pm, String pkg) {
+        try {
+            return pm.getPackageInfo(pkg, 0).firstInstallTime;
+        } catch (PackageManager.NameNotFoundException gone) {
+            return 0;
+        }
+    }
+
+    /** The name the user gave the app, else its own in App Row's language. Null while the app is not available. */
     static String label(Context c, String pkg) {
+        String own = Options.name(c, pkg);
+        if (own != null) return own;
         PackageManager pm = c.getPackageManager();
         try {
-            return pm.getApplicationInfo(pkg, 0).loadLabel(pm).toString().trim();
+            ApplicationInfo a = pm.getApplicationInfo(pkg, 0);
+            if (!Options.language(c).isEmpty() && a.labelRes != 0) {
+                try {
+                    return Language.wrap(c.createPackageContext(pkg, 0), Language.locale(c)).getString(a.labelRes).trim();
+                } catch (Resources.NotFoundException e) {
+                    // The label is in a part of the app made for another device.
+                }
+            }
+            return a.loadLabel(pm).toString().trim();
         } catch (PackageManager.NameNotFoundException gone) {
             return null;
         }

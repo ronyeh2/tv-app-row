@@ -1,22 +1,75 @@
 <resources>
     <string name="app_name">שורת אפליקציות</string>
     <string name="default_row_name">האפליקציות שלי</string>
-    <string name="in_row">בשורה שלך (%d)</string>
-    <string name="all_apps">כל האפליקציות: לחיצה על OK מוסיפה לשורה</string>
-    <string name="empty_row">עדיין ריק. אפשר לבחור אפליקציה מהרשימה למטה.</string>
-    <string name="rename">שינוי שם השורה</string>
-    <string name="show_row">הצגת השורה במסך הבית</string>
-    <string name="row_visible">השורה ״%s״ מופיעה במסך הבית</string>
-    <string name="row_hidden">השורה ״%s״ עדיין לא מופיעה במסך הבית</string>
+    <string name="automatic_rows">שורות אוטומטיות</string>
+
+    <string name="add_row">הוספת שורה</string>
+    <string name="settings">הגדרות</string>
+    <string name="kind_custom">שורה משלי</string>
+    <string name="kind_recent">אפליקציות אחרונות</string>
+    <string name="kind_most_used">האפליקציות שבשימוש הכי הרבה</string>
+    <string name="kind_new">אפליקציות שהותקנו לאחרונה</string>
+    <string name="new_row_name">שם השורה החדשה</string>
+    <string name="add_apps">הוספת אפליקציות</string>
+    <string name="empty_automatic">עדיין אין מה להציג</string>
+    <string name="not_on_home">לא מופיעה במסך הבית</string>
+    <string name="needs_access">נדרשת גישה לנתוני שימוש</string>
+    <string name="moving">העברת %s: מזיזים עם החיצים ולוחצים על OK</string>
+
+    <string name="row_name">שם</string>
+    <string name="row_shown">מסך הבית</string>
+    <string name="shown">מופיעה</string>
+    <string name="not_shown">לא מופיעה. לחיצה על OK תוסיף אותה</string>
+    <string name="move_row_hint">כדי להעביר או להסיר את השורה, עוברים לאריח הראשון שלה במסך הבית ולוחצים לכיוון החץ</string>
+    <string name="tile_shape">צורת האריחים</string>
+    <string name="tile_look">התמונה באריח</string>
+    <string name="tile_color">צבע האריחים</string>
+    <string name="order">סדר</string>
+    <string name="limit">מספר האפליקציות</string>
+    <string name="delete_row">מחיקת השורה</string>
+    <string name="delete_row_question">למחוק את ״%s״? האפליקציות יישארו מותקנות.</string>
+    <string name="delete">מחיקה</string>
+    <string-array name="shapes"><item>רחב</item><item>ריבוע (יותר אריחים במסך)</item><item>גבוה</item></string-array>
+    <string-array name="looks"><item>הבאנר של האפליקציה</item><item>סמל ושם</item><item>סמל בלבד</item></string-array>
+    <string-array name="colors"><item>לפי הסמל</item><item>שחור</item><item>אפור</item><item>לבן</item><item>כחול</item><item>טורקיז</item><item>ירוק</item><item>כתום</item><item>אדום</item><item>סגול</item><item>ורוד</item></string-array>
+    <string-array name="orders"><item>הסדר שלי</item><item>לפי א״ב</item></string-array>
+
     <string name="open">פתיחה</string>
-    <string name="move_first">העברה לתחילת השורה</string>
-    <string name="move_earlier">הזזה צעד אחורה</string>
-    <string name="move_later">הזזה צעד קדימה</string>
+    <string name="move">העברה</string>
+    <string name="app_name_option">השם באריח</string>
+    <string name="own_name">חזרה לשם המקורי</string>
+    <string name="picture">בחירת תמונה</string>
+    <string name="own_picture">חזרה לתמונה המקורית</string>
+    <string name="app_info">פרטי האפליקציה</string>
     <string name="remove">הסרה מהשורה</string>
+    <string name="hide">הסתרה מהשורות האוטומטיות</string>
+
+    <string name="language">שפה</string>
+    <string-array name="languages"><item>כמו בטלוויזיה</item><item>English</item><item>עברית</item></string-array>
+    <string name="size">גודל האריחים באפליקציה הזו</string>
+    <string-array name="sizes"><item>קטן</item><item>בינוני</item><item>גדול</item></string-array>
+    <string name="hidden_apps">מוסתרות מהשורות האוטומטיות</string>
+    <string name="usage_access">גישה לנתוני שימוש</string>
+    <string name="allowed">מאושרת</string>
+    <string name="not_allowed">לא מאושרת. נדרשת לאפליקציות אחרונות ולשימוש הכי הרבה</string>
+    <string name="back_up">גיבוי</string>
+    <string name="back_up_value">שומר את כל השורות וההגדרות בתיקייה Download</string>
+    <string name="backed_up">נשמר בשם %s בתיקייה Download</string>
+    <string name="restore">שחזור מגיבוי</string>
+    <string name="restore_question">להחליף את כל השורות וההגדרות בגיבוי שבתיקייה Download?</string>
+    <string name="other_file">קובץ אחר</string>
+    <string name="restored">הגיבוי שוחזר</string>
+    <string name="not_a_backup">זה לא גיבוי של שורת אפליקציות</string>
+    <string name="version">גרסה</string>
+
+    <string name="pick_title">%s: לחיצה על OK מוסיפה או מסירה אפליקציה</string>
+    <string name="hide_title">לחיצה על OK מסתירה אפליקציה מהשורות האוטומטיות או מחזירה אותה</string>
+    <string-array name="filters"><item>הכול</item><item>טלוויזיה</item><item>טלפון</item><item>התקנה ידנית</item></string-array>
+    <string name="no_apps">אין כאן אפליקציות</string>
+
     <string name="not_available">האפליקציה %s לא זמינה כרגע</string>
     <string name="cannot_show">מסך הבית בטלוויזיה הזו לא תומך בשורות נוספות</string>
-    <string name="recent_row_name">אפליקציות אחרונות</string>
-    <string name="recent_add">הוספת שורת אפליקציות אחרונות</string>
-    <string name="recent_remove">הסרת שורת האפליקציות האחרונות</string>
-    <string name="recent_access">יש לאשר את ״שורת אפליקציות״ ברשימה הזו כדי להציג אפליקציות אחרונות</string>
+    <string name="allow_access">יש לאשר את ״שורת אפליקציות״ ברשימה הזו</string>
+    <string name="no_picker">אין בטלוויזיה הזו אפליקציה לבחירת קובץ</string>
+    <string name="failed">הפעולה לא הצליחה</string>
 </resources>

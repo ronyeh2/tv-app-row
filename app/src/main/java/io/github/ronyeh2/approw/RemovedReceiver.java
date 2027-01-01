@@ -8,7 +8,7 @@ import android.database.Cursor;
 import android.media.tv.TvContract;
 import android.media.tv.TvContract.PreviewPrograms;
 
-/** Drops an app from its list when the user removes its tile on the home screen. */
+/** Drops an app from its row when the user removes its tile on the home screen. */
 public final class RemovedReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context c, Intent intent) {
@@ -21,8 +21,16 @@ public final class RemovedReceiver extends BroadcastReceiver {
                 null, null, null)) {
             if (q != null && q.moveToFirst() && q.getInt(1) == 0) { pkg = q.getString(0); channel = q.getLong(2); }
         }
-        if (pkg == null) return;
-        (channel == Row.RECENT.channelId(c) ? Row.RECENT : Row.PICKED).remove(c, pkg);
+        Row row = pkg == null ? null : Rows.byChannel(c, channel);
+        if (row == null) return;
+        remove(c, row, pkg);
         c.getContentResolver().delete(TvContract.buildPreviewProgramUri(id), null, null);
+    }
+
+    /** Recent apps come back when they are opened. From the other automatic rows, an app stays away. */
+    static void remove(Context c, Row row, String pkg) {
+        if (row.kind == Row.RECENT) Auto.forget(c, pkg);
+        else if (row.automatic()) Options.hide(c, pkg, true);
+        Rows.edit(c, row.id, r -> r.items.removeIf(i -> i.pkg.equals(pkg)));
     }
 }

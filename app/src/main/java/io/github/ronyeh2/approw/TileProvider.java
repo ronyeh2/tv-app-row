@@ -9,19 +9,22 @@ import android.os.Binder;
 import android.os.ParcelFileDescriptor;
 import android.os.Process;
 import java.io.FileNotFoundException;
+import java.util.List;
 
 /** Serves the tile pictures of the apps in the rows to the home screen. */
 public final class TileProvider extends ContentProvider {
-    static Uri uri(Row.Item item) {
-        return Uri.parse("content://io.github.ronyeh2.approw.tiles/" + item.pkg + "?v=" + item.version);
+    static Uri uri(Row row, Row.Item item) {
+        return Uri.parse("content://io.github.ronyeh2.approw.tiles/" + row.id + "/" + item.pkg + "?v=" + item.version);
     }
 
     @Override
     public ParcelFileDescriptor openFile(Uri uri, String mode) throws FileNotFoundException {
         if (!mayRead()) throw new SecurityException("only for the home screen");
-        Row.Item item = Row.findAny(getContext(), uri.getLastPathSegment());
+        List<String> path = uri.getPathSegments();
+        Row row = path.size() == 2 ? Rows.get(getContext(), path.get(0)) : null;
+        Row.Item item = row == null ? null : row.find(path.get(1));
         if (item == null || !mode.equals("r")) throw new FileNotFoundException(uri.toString());
-        return ParcelFileDescriptor.open(Tiles.file(getContext(), item.pkg), ParcelFileDescriptor.MODE_READ_ONLY);
+        return ParcelFileDescriptor.open(Tiles.file(getContext(), row.id, item.pkg), ParcelFileDescriptor.MODE_READ_ONLY);
     }
 
     /** Callers that can already read the home screen's rows. Anyone else could learn which apps were opened. */

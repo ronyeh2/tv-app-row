@@ -8,44 +8,53 @@ Plain Java in `app/src/main/java/io/github/ronyeh2/approw`, no libraries.
 
 | File | What it does |
 | --- | --- |
-| `MainActivity` | The app's screen: pick apps, order them, rename the row, turn the recent row on or off |
+| `MainActivity` | All rows as they look on the home screen, and the panels to change them |
+| `PickActivity` | All apps, to put them in a row or to hide them from automatic rows |
+| `Panel`, `Ui` | The side panel with settings, and the look of tiles and buttons |
+| `Row`, `Rows` | One row with its apps and style, and the saved list of all rows |
+| `Options` | Everything that is not about one row: language, tile size, hidden apps, names and pictures of apps |
+| `Auto`, `AutoService` | Fill the automatic rows. The service looks every 3 seconds while the screen is on |
+| `Channel` | Writes a row to the home screen as a channel with one programme per app |
+| `Tiles`, `TileProvider` | Draw the tile pictures, and hand them to the home screen |
+| `Apps` | Lists the apps that can be opened, and finds an app's name and start screen |
 | `OpenActivity` | Started by a tile. Opens the app behind it and closes at once |
-| `Apps` | Lists the apps that can be opened, one entry per app, and finds an app's start screen |
-| `Row` | The two lists, `PICKED` and `RECENT`, saved in the app's preferences |
-| `Channel` | Writes a list to the home screen as a channel with one programme per app |
-| `Tiles` | Draws the tile pictures: the app's TV banner, or its icon and name |
-| `TileProvider` | Hands the pictures to the home screen |
-| `Recent` | Turns Android's usage history into the recent list |
-| `RecentService` | Calls `Recent` every 3 seconds while the screen is on |
-| `StartReceiver` | Starts the service after a reboot or an update, and follows the TV's language |
-| `Language`, `AppRow` | Redo names and pictures when the language changes |
-| `RemovedReceiver` | Drops an app when its tile is removed on the home screen |
+| `Language` | App Row's language, and new names and pictures when it changes |
+| `Backup` | Saves and restores all rows and settings |
+| `StartReceiver`, `RemovedReceiver` | Start the service after a reboot or an update, and drop an app whose tile was removed on the home screen |
+
+Everything that changes the home screen runs on `AppRow.WORK`, one thing at a time.
 
 Texts are in `res/values` (English) and `res/values-iw` (Hebrew). Add every new text to both.
 
 ## What happens when
 
-- **Adding an app:** `MainActivity` saves the list, then `Channel.sync` updates the home screen.
+- **Adding or moving an app:** the change is saved with `Rows.edit`, then `Channel.sync` updates the home screen.
+- **Changing a style, name or picture:** `Channel.replace` makes new tiles.
+- **Adding an option to a row:** add a field to `Row` with its JSON, a line in `MainActivity.rowOptions`, and texts in both languages.
 - **Pressing a tile:** the home screen starts `OpenActivity` with the package name. It only opens apps that are in one of the rows.
-- **After a reboot:** the rows are still there, because Android keeps them. `StartReceiver` starts the service if the recent row is on.
+- **After a reboot:** the rows are still there, because Android keeps them. `StartReceiver` starts the service if there is an automatic row.
 - **Opened apps do not depend on App Row.** Android starts them, and they keep running if App Row stops.
 
 ## Things that are easy to break
 
 - **The home screen ignores a new name on an existing tile.** Use `Channel.replace`, which makes new tiles, when names change.
 - **Android can announce a new language before the app has it.** That is why `Language.follow` is called from two places.
-- **Apps on an external drive can be missing for a while after a reboot.** Never drop an app from a list because it is not installed now.
+- **Apps on an external drive can be missing for a while after a reboot.** Never drop an app from a user's row because it is not installed now.
+- **The home screen decides the height of a tile and the order of the rows.** An app only chooses the shape of its tiles.
+- **The home screen shows the first row at once, and asks the user about every other one.**
 - **An app can have several start screens**, for phone and TV or for extra functions. `Apps` prefers TV, then the one listed first in the app's manifest.
 - **Picking an app can be refused by Android** (`SecurityException`). `OpenActivity` shows a message.
 - **The Kotlin plugin adds 2 MB of unused code.** `android.builtInKotlin=false` in `gradle.properties` keeps it out.
-- **The TV keyboard clears a text selection**, so the rename box starts empty.
+- **The TV keyboard clears a text selection**, so text boxes start empty and show the old text as a hint.
 
 ## Security
 
 - The app has no internet permission. The recent list stays on the TV.
 - Only callers that can read the home screen's rows get tile pictures. Otherwise any app could find out which apps were opened.
 - `OpenActivity`, `TileProvider` and `RemovedReceiver` are open to other apps because the home screen needs them. Everything else is closed.
-- The service and the usage history are only used if the user turns the recent row on and allows usage access.
+- The usage history is only read if there is a recent or most used row and the user allows usage access.
+- The backup is in Download, which other apps can read. It has no usage history. `Backup.restore` checks a whole file before it changes
+  anything, and names that become file names must be plain.
 
 ## Build and release
 
@@ -64,22 +73,24 @@ installs an update that has the same key. With another key, App Row has to be un
 ```
 ./build.sh
 test/emulator.sh        # starts an Android TV emulator without a window
-test/run.py             # all checks, about 4 minutes
-test/run.py recent      # one group: rows, launch, recent, reboot or language
+test/run.py             # all checks, about 16 minutes
+test/run.py style       # one group: rows, more, style, names, launch, recent, backup, reboot or language
 test/emulator.sh stop   # stops and deletes it
 ```
 
 The emulator image is installed once with `sdkmanager 'system-images;android-34;android-tv;arm64-v8a'` (Apple silicon). It has the same
 kind of home screen as the NVIDIA Shield. The test reinstalls the app, so it only runs on the emulator.
 
-It checks: adding and moving apps, both rows on the home screen, opening and resuming an app, an app that is not available, App Row being stopped
-while an app runs, the order of recent apps, starting after a reboot, Hebrew and English, and crashes.
+It checks: adding, moving and sorting apps, several rows, tile shapes, names, opening and resuming an app, an app that is not available,
+App Row being stopped while an app runs, recent, most used and hidden apps, backup and restore, starting after a reboot, Hebrew and
+English, and crashes.
 
 Check by hand when you change these parts:
 
-- Removing a tile on the home screen: hold OK on it and choose **Remove**. It should also leave the list in App Row.
+- Removing a tile on the home screen: hold OK on it and choose **Remove**. It should also leave the row in App Row.
+- Choosing a picture for an app.
 - `TileProvider`: an app without TV permissions must get a `SecurityException` when it opens a tile picture.
-- Removing an app in App Row, and renaming the row.
+- An update from the version before: install the APK of the last release, add rows, then `adb install -r` the new one.
 
 On a TV, install with `adb install -r`, which keeps the rows. Look at problems with `adb logcat -s AppRow AndroidRuntime`.
 
@@ -89,5 +100,18 @@ On a TV, install with `adb install -r`, which keeps the rows. Look at problems w
 - Android has no event for "an app was opened", so the recent row can be a few seconds late.
 - After App Row is force-stopped by hand, the home screen misses the next change of its rows. It is right again after the change that follows.
   Updates and reboots do not cause this.
-- Pictures are taken when an app joins a row or the language changes, so an app's new icon does not show up by itself.
+- Pictures are taken when an app joins a row or the row's style changes, so an app's new icon does not show up by itself.
+- Google's home screen can crash when App Row is uninstalled while its rows are on the screen. It starts again by itself.
 - A power cut can leave the clock behind until the network corrects it. The recent row is written to cope with that, but it is not tested.
+- Right after a reboot, a change of the TV's language can leave the tiles' names in the old language while the rows' names change. Seen
+  twice in about 30 tries, cause unknown. Changing anything about the row puts it right.
+
+## Ideas
+
+The options come from comparing LTvLauncher, Koolest, Projectivy, Astra, AT4K, ATV Launcher and Sideload Launcher. Left out, because
+the home screen belongs to the TV: wallpaper, clock, weather, rows in a grid, tile size on the home screen. Left out for now:
+
+- A PIN for the settings.
+- Icon packs.
+- Sending a picture from a phone.
+- Rows of apps by type, such as all sideloaded apps.

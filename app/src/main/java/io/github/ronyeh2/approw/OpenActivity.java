@@ -25,14 +25,14 @@ public final class OpenActivity extends Activity {
         } catch (ActivityNotFoundException | SecurityException e) {
             Log.w("AppRow", "could not open " + pkg, e);
         }
-        Toast.makeText(c, c.getString(R.string.not_available, label), Toast.LENGTH_LONG).show();
+        Toast.makeText(c, Language.wrap(c).getString(R.string.not_available, label), Toast.LENGTH_LONG).show();
     }
 
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         Uri data = getIntent().getData();
-        Row.Item item = data == null ? null : Row.findAny(this, data.getSchemeSpecificPart());
+        Row.Item item = data == null ? null : Rows.find(this, data.getSchemeSpecificPart());
         if (item != null) open(this, item.pkg, item.label);
         finish();
     }
