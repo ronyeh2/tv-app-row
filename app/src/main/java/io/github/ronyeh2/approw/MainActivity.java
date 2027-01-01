@@ -31,6 +31,7 @@ import java.util.concurrent.Executors;
 public final class MainActivity extends Activity {
     private static final int COLUMNS = 6;
     private final ExecutorService work = Executors.newSingleThreadExecutor();
+    private final ExecutorService painter = Executors.newSingleThreadExecutor();
     private final Map<String, Bitmap> pictures = new HashMap<>();
     private List<Apps.App> apps = new ArrayList<>();
     private TextView status, rowTitle, empty;
@@ -89,6 +90,7 @@ public final class MainActivity extends Activity {
     protected void onDestroy() {
         super.onDestroy();
         work.shutdown();
+        painter.shutdownNow();
     }
 
     private static String shownAs(List<Apps.App> list) {
@@ -238,7 +240,7 @@ public final class MainActivity extends Activity {
         });
         Bitmap ready = pictures.get(pkg);
         if (ready != null) v.setImageBitmap(ready);
-        else work.execute(() -> {
+        else painter.execute(() -> {
             Bitmap b = Tiles.load(this, pkg, label);
             runOnUiThread(() -> { pictures.put(pkg, b); v.setImageBitmap(b); });
         });

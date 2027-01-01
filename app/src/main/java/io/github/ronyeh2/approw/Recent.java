@@ -35,6 +35,7 @@ final class Recent {
         long from = p.getLong("seen", now - FIRST_LOOK_MS);
         String current = p.getString("current", null);
         long since = p.getLong("since", 0);
+        List<Row.Item> list = Row.RECENT.items(c);
         boolean changed = false;
         UsageEvents events = c.getSystemService(UsageStatsManager.class).queryEvents(from, now);
         UsageEvents.Event e = new UsageEvents.Event();
@@ -43,17 +44,17 @@ final class Recent {
             if (e.getTimeStamp() < from || e.getEventType() != UsageEvents.Event.ACTIVITY_RESUMED) continue;
             last = Math.max(last, e.getTimeStamp() + 1);
             if (e.getPackageName().equals(current)) continue;
-            if (current != null && e.getTimeStamp() - since >= MIN_VISIT_MS) changed |= opened(c, current);
+            if (current != null && e.getTimeStamp() - since >= MIN_VISIT_MS) changed |= opened(c, list, current);
             current = e.getPackageName();
             since = e.getTimeStamp();
         }
-        if (current != null && now - since >= MIN_VISIT_MS) changed |= opened(c, current);
+        if (current != null && now - since >= MIN_VISIT_MS) changed |= opened(c, list, current);
+        if (changed) Row.RECENT.save(c, list);
         if (last != from || !p.contains("seen")) p.edit().putLong("seen", last).putString("current", current).putLong("since", since).apply();
         return changed;
     }
 
-    private static boolean opened(Context c, String pkg) {
-        List<Row.Item> l = Row.RECENT.items(c);
+    private static boolean opened(Context c, List<Row.Item> l, String pkg) {
         if (!l.isEmpty() && l.get(0).pkg.equals(pkg)) return false;
         if (pkg.equals(c.getPackageName()) || pkg.equals(SETTINGS) || Apps.launchIntent(c, pkg) == null) return false;
         String label;
@@ -64,9 +65,10 @@ final class Recent {
             return false;
         }
         Row.Item item = Row.findAny(c, pkg);
+        for (Row.Item i : l) if (i.pkg.equals(pkg)) item = i;
         l.removeIf(i -> i.pkg.equals(pkg));
         l.add(0, item != null ? item : new Row.Item(pkg, label, System.currentTimeMillis()));
-        Row.RECENT.save(c, l.subList(0, Math.min(MAX, l.size())));
+        if (l.size() > MAX) l.remove(MAX);
         return true;
     }
 }
