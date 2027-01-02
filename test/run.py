@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """End-to-end test of App Row on an Android TV emulator set to English. It reinstalls the app, so it refuses real devices.
 
-test/emulator.sh && test/run.py            all checks, about 16 minutes
+test/emulator.sh && test/run.py            all checks, about 17 minutes
 test/run.py style backup                   only these checks, on the app as it is
 """
 import fcntl, os, re, subprocess, sys, tempfile, time
@@ -169,7 +169,8 @@ def remove_first_on_home(title):
         if any(re.match(TITLE, t) and re.match(TITLE, t).group(2) == title and y < 175 for t, _x, y, *_ in nodes()): break
         press(DOWN)
     sh("input keyevent --longpress 23"); time.sleep(1.5)
-    press(DOWN); press(OK); time.sleep(2)
+    # Remove is the last choice. After a tap on the screen, the first press only shows where the focus is.
+    press(DOWN); press(DOWN); press(OK); time.sleep(2)
 
 
 def use(pkg):
@@ -294,6 +295,19 @@ def recent():
     check("and is back when it is shown again", "YouTube" in seen.get("Recent apps", []), seen)
 
 
+def clock():
+    def check_at(name, days, pkg, label):
+        sh(f"cmd alarm set-time {int((time.time() + days * 86400) * 1000)}"); time.sleep(6)
+        use(pkg); seen = home_rows("Recent apps")
+        check(f"the recent row with a clock that is {name}", seen.get("Recent apps", [""])[0] == label, seen)
+    use(YOUTUBE); sh("settings put global auto_time 0")
+    check_at("a day behind, as after a power cut", -1, STORE, "Google Play Store")
+    check_at("right again", 0, YOUTUBE, "YouTube")
+    check_at("a day ahead", 1, STORE, "Google Play Store")
+    check_at("right again after that", 0, YOUTUBE, "YouTube")
+    sh("settings put global auto_time 1")
+
+
 def backup():
     # As if an earlier installation had left its backup: Android does not let the app replace that file.
     sh("echo {} > /sdcard/Download/app-row-backup.json; content call --uri content://media --method scan_volume --arg external_primary")
@@ -351,7 +365,7 @@ def language():
     check("the TV's language again", "Add a row" in texts(), texts())
 
 
-CHECKS = [rows, more, removed, style, names, launch, recent, backup, reboot, language]
+CHECKS = [rows, more, removed, style, names, launch, recent, clock, backup, reboot, language]
 if __name__ == "__main__":
     if "emulator" not in sh("getprop ro.product.name; getprop ro.hardware").replace("ranchu", "emulator"):
         sys.exit(f"{SERIAL} is not a running emulator. Start one with test/emulator.sh")

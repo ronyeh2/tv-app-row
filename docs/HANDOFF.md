@@ -76,8 +76,8 @@ installs an update that has the same key. With another key, App Row has to be un
 ```
 ./build.sh
 test/emulator.sh        # starts an Android TV emulator without a window
-test/run.py             # all checks, about 16 minutes
-test/run.py style       # one group: rows, more, removed, style, names, launch, recent, backup, reboot or language
+test/run.py             # all checks, about 17 minutes
+test/run.py style       # one group: rows, more, removed, style, names, launch, recent, clock, backup, reboot or language
 test/emulator.sh stop   # stops and deletes it
 ```
 
@@ -85,7 +85,7 @@ The emulator image is installed once with `sdkmanager 'system-images;android-34;
 kind of home screen as the NVIDIA Shield. The test reinstalls the app, so it only runs on the emulator.
 
 It checks: adding, moving and sorting apps, removing them on the home screen, several rows, tile shapes, names, opening and resuming an app, an app that is not available,
-App Row being stopped while an app runs, recent, most used and hidden apps, backup and restore, starting after a reboot, Hebrew and
+App Row being stopped while an app runs, recent, most used and hidden apps, a clock that is wrong, backup and restore, starting after a reboot, Hebrew and
 English, and crashes.
 
 Check by hand when you change these parts:
@@ -105,7 +105,6 @@ On a TV, install with `adb install -r`, which keeps the rows. Look at problems w
   Updates and reboots do not cause this.
 - Without an automatic row, the service does not run. Then an app's new name or icon shows up when App Row is opened.
 - Google's home screen can crash when App Row is uninstalled while its rows are on the screen. It starts again by itself.
-- A power cut can leave the clock behind until the network corrects it. The recent row is written to cope with that, but it is not tested.
 
 ## Ideas
 

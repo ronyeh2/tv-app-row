@@ -116,7 +116,7 @@ final class Auto {
     private static boolean readHistory(Context c) {
         SharedPreferences p = prefs(c);
         long now = System.currentTimeMillis();
-        // The clock can start behind after a power cut, until the network corrects it.
+        // The clock can jump back: behind after a power cut, or corrected after it was ahead. Then start from now.
         long from = Math.min(now, p.getLong("seen", now - 7 * DAY_MS));
         String current = p.getString("current", null);
         long since = Math.min(now, p.getLong("since", 0));
@@ -135,7 +135,7 @@ final class Auto {
         }
         if (current != null && now - since >= MIN_VISIT_MS) changed |= opened(c, list, current);
         if (changed) saveHistory(c, list);
-        if (last != from || !p.contains("seen")) p.edit().putLong("seen", last).putString("current", current).putLong("since", since).apply();
+        if (last != p.getLong("seen", -1)) p.edit().putLong("seen", last).putString("current", current).putLong("since", since).apply();
         return changed;
     }
 
